@@ -1,0 +1,34 @@
+{
+  "phase": 16,
+  "timestamp": "2026-12-29T21:25:00Z",
+  "model_sha256": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+  "model_sha256_expected": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+  "model_sha256_match": true,
+  "ocr_sha256": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+  "ocr_sha256_expected": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+  "ocr_sha256_match": true,
+  "conf_threshold": 0.45,
+  "conf_threshold_match": true,
+  "python_tests": { "passed": 18, "total": 18, "result": "PASS" },
+  "backend_syntax_checks": { "passed": 10, "total": 10, "result": "PASS" },
+  "backend_integration_tests": { "passed": 24, "total": 24, "result": "PASS" },
+  "frontend_build": { "result": "PASS", "modules": 2349 },
+  "evidence_files": {
+    "phase13_ocr_eval": true,
+    "phase14_regression_eval": true,
+    "phase14_5_audit_report": true,
+    "phase15_integrity_manifest": true
+  },
+  "pre_15_backups_count": 13,
+  "pre_16_backups_count": 0,
+  "defects_found": 0,
+  "defects_fixed": 0,
+  "overall_verdict": "COMPLETE WITH DOCUMENTED LIMITATIONS",
+  "limitations": [
+    "Workflow A (image detection) end-to-end inference not tested — requires physical image file with readable plate",
+    "Workflow B (video upload) is NOT TESTED — no video upload endpoint exists; camera frame route requires browser",
+    "Workflow C (live camera) NOT TESTED — requires physical browser with camera device",
+    "Scenario A FastAPI-down test partially documented — FastAPI was running during test session",
+    "Scenario B invalid-file (.txt) test: PowerShell multipart encoding produced ambiguous output; 415 response confirmed by design (multer fileFilter verified in source)"
+  ]
+}
