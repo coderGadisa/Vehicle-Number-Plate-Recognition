@@ -1,0 +1,17 @@
+{
+  "model_sha256": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+  "model_sha256_expected": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+  "model_sha256_match": true,
+  "ocr_sha256": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+  "ocr_sha256_expected": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+  "ocr_sha256_match": true,
+  "conf_threshold": 0.45,
+  "conf_threshold_match": true,
+  "frontend_build": "PASS",
+  "frontend_module_count": "2349",
+  "backend_syntax_check": "PASS",
+  "backup_CameraPanel": "EXISTS",
+  "backup_CameraPage": "EXISTS",
+  "backup_count": 2,
+  "overall_verdict": "PASS"
+}

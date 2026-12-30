@@ -1,0 +1,69 @@
+import { useCallback, useRef, useState } from 'react'
+import CameraPanel from '../components/CameraPanel.jsx'
+import CameraResultsPanel from '../components/CameraResultsPanel.jsx'
+import Card from '../components/ui/Card.jsx'
+import Spinner from '../components/ui/Spinner.jsx'
+import { detectFrame } from '../services/api.js'
+import { useDetectionHistory } from '../context/DetectionHistoryContext.jsx'
+
+export default function CameraPage() {
+  const { addDetection } = useDetectionHistory()
+  const [camLoading, setCamLoading] = useState(false)
+  const [camResult, setCamResult] = useState(null)
+  const [camError, setCamError] = useState(null)
+  const [frameUrl, setFrameUrl] = useState(null)
+  const prevFrameUrlRef = useRef(null)
+
+  const handleCapture = useCallback(async (blob) => {
+    if (camLoading) return
+    if (prevFrameUrlRef.current) URL.revokeObjectURL(prevFrameUrlRef.current)
+    const url = URL.createObjectURL(blob)
+    prevFrameUrlRef.current = url
+    setFrameUrl(url)
+    setCamLoading(true)
+    setCamResult(null)
+    setCamError(null)
+    try {
+      const result = await detectFrame(blob)
+      setCamResult(result)
+      addDetection(result, 'camera')
+    } catch (err) {
+      setCamError(err)
+    } finally {
+      setCamLoading(false)
+    }
+  }, [camLoading, addDetection])
+
+  return (
+    <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <Card title="Live Camera Preview" description="Start your camera, then capture a frame to detect plates">
+        <CameraPanel onCapture={handleCapture} disabled={camLoading} />
+      </Card>
+
+      {(frameUrl || camLoading || camResult || camError) && (
+        <Card title="Detection Result">
+          <CameraResultsPanel
+            frameUrl={frameUrl}
+            result={camResult}
+            error={camError}
+            loading={camLoading}
+          />
+        </Card>
+      )}
+
+      {camLoading && (
+        <div role="status" aria-live="polite" style={{
+          position: 'fixed', bottom: '20px', left: '50%', transform: 'translateX(-50%)',
+          background: 'var(--color-surface-elevated)', color: 'var(--color-text-primary)',
+          padding: '10px 20px', borderRadius: 'var(--radius-full)',
+          fontSize: '14px', fontWeight: '500', boxShadow: 'var(--shadow-elevated)',
+          border: '1px solid var(--color-border)',
+          display: 'flex', alignItems: 'center', gap: '8px',
+        }}>
+          <Spinner size={14} />
+          Analysing frame…
+        </div>
+      )}
+    </div>
+  )
+}

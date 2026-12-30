@@ -1,0 +1,260 @@
+/**
+ * CameraPanel — Phase 14 live camera interface.
+ *
+ * Responsibilities:
+ *   - Request browser camera permission via getUserMedia().
+ *   - Display the live video preview in a <video> element.
+ *   - Provide Start Camera / Stop Camera / Capture Frame controls.
+ *   - Capture a frame by drawing the current video frame onto a hidden
+ *     <canvas>, then calling toBlob() to produce a JPEG Blob.
+ *   - Notify the parent of the captured Blob via onCapture(blob).
+ *   - Handle permission denial, missing cameras, and stream errors.
+ *   - Release all MediaStream tracks on Stop or unmount.
+ *   - Prevent duplicate streams (never starts a new stream while one is live).
+ *
+ * Props:
+ *   onCapture(blob)  — called with the JPEG Blob when user clicks Capture Frame
+ *   disabled         — when true, Capture Frame is disabled (inference in flight)
+ */
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+// Camera state machine values
+const STATE = {
+  IDLE: 'idle',
+  REQUESTING: 'requesting',
+  ACTIVE: 'active',
+  ERROR: 'error',
+}
+
+export default function CameraPanel({ onCapture, disabled }) {
+  const [camState, setCamState] = useState(STATE.IDLE)
+  const [errorMsg, setErrorMsg] = useState(null)
+  const videoRef = useRef(null)
+  const canvasRef = useRef(null)
+  const streamRef = useRef(null)
+
+  // ── Stop and release the stream ─────────────────────────────────────────
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop())
+      streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
+    }
+    setCamState(STATE.IDLE)
+    setErrorMsg(null)
+  }, [])
+
+  // Release on unmount
+  useEffect(() => () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop())
+    }
+  }, [])
+
+  // ── Start camera ─────────────────────────────────────────────────────────
+  const startCamera = useCallback(async () => {
+    if (camState === STATE.REQUESTING || camState === STATE.ACTIVE) return
+
+    setErrorMsg(null)
+    setCamState(STATE.REQUESTING)
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setErrorMsg('Camera access is not supported in this browser.')
+      setCamState(STATE.ERROR)
+      return
+    }
+
+    let stream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      })
+    } catch (err) {
+      let msg
+      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+        msg = 'Camera permission was denied. Allow camera access in your browser settings and try again.'
+      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+        msg = 'No camera found on this device.'
+      } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+        msg = 'Camera is in use by another application.'
+      } else if (err.name === 'OverconstrainedError') {
+        msg = 'The requested camera resolution is not supported on this device.'
+      } else {
+        msg = `Camera error: ${err.message || err.name || 'unknown'}`
+      }
+      setErrorMsg(msg)
+      setCamState(STATE.ERROR)
+      return
+    }
+
+    streamRef.current = stream
+
+    // Wire stream into the video element
+    if (videoRef.current) {
+      videoRef.current.srcObject = stream
+      try {
+        await videoRef.current.play()
+      } catch {
+        // play() rejection is non-fatal if the browser auto-plays muted streams
+      }
+    }
+
+    // Listen for stream end (device disconnect, permissions revoked)
+    stream.getTracks().forEach(track => {
+      track.addEventListener('ended', () => {
+        setErrorMsg('Camera stream ended unexpectedly. The device may have been disconnected.')
+        setCamState(STATE.ERROR)
+        streamRef.current = null
+        if (videoRef.current) videoRef.current.srcObject = null
+      })
+    })
+
+    setCamState(STATE.ACTIVE)
+  }, [camState])
+
+  // ── Capture frame ─────────────────────────────────────────────────────────
+  const captureFrame = useCallback(() => {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video || !canvas || camState !== STATE.ACTIVE) return
+    if (video.readyState < 2) return // HAVE_CURRENT_DATA not met yet
+
+    const vw = video.videoWidth
+    const vh = video.videoHeight
+    if (!vw || !vh) return
+
+    canvas.width = vw
+    canvas.height = vh
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(video, 0, 0, vw, vh)
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setErrorMsg('Failed to capture frame from camera.')
+          return
+        }
+        onCapture(blob)
+      },
+      'image/jpeg',
+      0.92, // quality — high enough for OCR, small enough for fast upload
+    )
+  }, [camState, onCapture])
+
+  // ── Styles ────────────────────────────────────────────────────────────────
+  const btnBase = {
+    padding: '8px 16px', borderRadius: '6px', fontSize: '14px',
+    fontWeight: '600', cursor: 'pointer', border: 'none',
+    transition: 'background 0.15s',
+  }
+
+  return (
+    <div>
+      {/* Controls row */}
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' }}>
+        {camState !== STATE.ACTIVE ? (
+          <button
+            onClick={startCamera}
+            disabled={camState === STATE.REQUESTING}
+            style={{
+              ...btnBase,
+              background: camState === STATE.REQUESTING ? '#d1d5db' : '#2563eb',
+              color: '#fff',
+              cursor: camState === STATE.REQUESTING ? 'not-allowed' : 'pointer',
+            }}
+            aria-label="Start camera"
+          >
+            {camState === STATE.REQUESTING ? 'Requesting…' : '▶ Start Camera'}
+          </button>
+        ) : (
+          <>
+            <button
+              onClick={stopCamera}
+              style={{ ...btnBase, background: '#6b7280', color: '#fff' }}
+              aria-label="Stop camera"
+            >
+              ■ Stop Camera
+            </button>
+            <button
+              onClick={captureFrame}
+              disabled={disabled}
+              style={{
+                ...btnBase,
+                background: disabled ? '#d1d5db' : '#059669',
+                color: '#fff',
+                cursor: disabled ? 'not-allowed' : 'pointer',
+              }}
+              aria-label="Capture frame and detect plate"
+            >
+              {disabled ? 'Processing…' : '📷 Capture Frame'}
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Error message */}
+      {errorMsg && (
+        <div
+          role="alert"
+          style={{
+            background: '#fef2f2', border: '1px solid #fca5a5',
+            borderRadius: '6px', padding: '10px 14px',
+            fontSize: '14px', color: '#7f1d1d', marginBottom: '12px',
+          }}
+        >
+          ⚠ {errorMsg}
+          {(camState === STATE.ERROR) && (
+            <button
+              onClick={startCamera}
+              style={{
+                marginLeft: '12px', fontSize: '13px', padding: '3px 10px',
+                borderRadius: '4px', border: '1px solid #fca5a5',
+                background: '#fff', color: '#7f1d1d', cursor: 'pointer',
+              }}
+            >
+              Try again
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Video preview */}
+      <div style={{ position: 'relative', background: '#000', borderRadius: '8px', overflow: 'hidden', minHeight: camState === STATE.ACTIVE ? '0' : '160px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {camState === STATE.IDLE && (
+          <p style={{ color: '#9ca3af', fontSize: '14px', padding: '32px' }}>
+            Camera is off. Click <strong>Start Camera</strong> to begin.
+          </p>
+        )}
+        {camState === STATE.REQUESTING && (
+          <p style={{ color: '#9ca3af', fontSize: '14px', padding: '32px' }}>
+            Requesting camera access…
+          </p>
+        )}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          style={{
+            width: '100%',
+            maxHeight: '400px',
+            display: camState === STATE.ACTIVE ? 'block' : 'none',
+            objectFit: 'contain',
+          }}
+          aria-label="Live camera preview"
+        />
+        {/* Hidden canvas for frame capture */}
+        <canvas ref={canvasRef} style={{ display: 'none' }} aria-hidden="true" />
+      </div>
+
+      {camState === STATE.ACTIVE && (
+        <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '6px' }}>
+          Live preview · Click <strong>Capture Frame</strong> to detect a plate in the current frame.
+        </p>
+      )}
+    </div>
+  )
+}
