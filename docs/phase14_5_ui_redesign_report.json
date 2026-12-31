@@ -1,0 +1,110 @@
+{
+  "phase": "14.5",
+  "title": "Professional UI/UX Redesign",
+  "completed_at": "2026-12-29",
+  "status": "COMPLETE",
+
+  "build": {
+    "tool": "Vite 5.4.21",
+    "modules": 2347,
+    "errors": 0,
+    "result": "PASS"
+  },
+
+  "design_system": {
+    "source_of_truth": "src/index.css (CSS custom properties)",
+    "reference_doc": "src/styles/tokens.js",
+    "font": "Inter (Google Fonts, system-ui fallback)",
+    "primary_bg": "#0f172a",
+    "surface": "#1e293b",
+    "accent": "#3b82f6",
+    "teal": "#14b8a6",
+    "success": "#10b981",
+    "warning": "#f59e0b",
+    "error": "#ef4444"
+  },
+
+  "packages_added": ["lucide-react", "react-router-dom"],
+
+  "pages": [
+    { "route": "/", "component": "DashboardPage", "description": "Session stats, quick actions, system status, recent activity" },
+    { "route": "/camera", "component": "CameraPage", "description": "CameraPanel + CameraResultsPanel in dark Card shell" },
+    { "route": "/upload", "component": "UploadPage", "description": "UploadForm + ResultsPanel in dark Card shell" },
+    { "route": "/history", "component": "HistoryPage", "description": "Session detection table, honest empty state" },
+    { "route": "/about", "component": "AboutPage", "description": "Tech stack, phase timeline" },
+    { "route": "/registry", "component": "RegistryPage", "description": "Coming Soon — Phase 15 placeholder" }
+  ],
+
+  "new_ui_components": [
+    "src/components/ui/Badge.jsx",
+    "src/components/ui/Button.jsx",
+    "src/components/ui/Card.jsx",
+    "src/components/ui/EmptyState.jsx",
+    "src/components/ui/PageHeader.jsx",
+    "src/components/ui/Spinner.jsx",
+    "src/components/ui/StatusDot.jsx"
+  ],
+
+  "new_layout_components": [
+    "src/components/layout/AppShell.jsx",
+    "src/components/layout/Sidebar.jsx",
+    "src/components/layout/TopBar.jsx"
+  ],
+
+  "new_context": ["src/context/DetectionHistoryContext.jsx"],
+
+  "files_modified": [
+    { "path": "src/App.jsx", "backup": "src/App.jsx.pre_145_backup", "change": "Replaced two-tab layout with React Router + AppShell" },
+    { "path": "src/main.jsx", "backup": "src/main.jsx.pre_145_backup", "change": "Added BrowserRouter + DetectionHistoryProvider" },
+    { "path": "src/index.css", "backup": "src/index.css.pre_145_backup", "change": "Full dark-theme CSS variables, Inter font, reset, spinner keyframe, responsive sidebar" }
+  ],
+
+  "files_unchanged": [
+    "src/components/CameraPanel.jsx",
+    "src/components/CameraResultsPanel.jsx",
+    "src/components/UploadForm.jsx",
+    "src/components/ResultsPanel.jsx",
+    "src/components/PlateCard.jsx",
+    "src/components/VideoPlayer.jsx",
+    "src/services/api.js"
+  ],
+
+  "review_findings_resolved": [
+    { "id": 2, "finding": "Mobile sidebar display:none + !important conflict", "fix": "Removed inline display:none; moved media query to index.css; DOM guard controls presence", "status": "FIXED" },
+    { "id": 5, "finding": "Inline @keyframes spin in UploadPage and CameraPage", "fix": "Replaced with <Spinner size={14} /> component; removed <style> tags", "status": "FIXED" },
+    { "id": 3, "finding": "Dual /health/ai polling", "fix": "DashboardPage already used useOutletContext() — no dual poll confirmed", "status": "CONFIRMED_OK" },
+    { "id": 1, "finding": "tokens.js dead code", "fix": "tokens.js is documentation reference; noted as known limitation", "status": "DOCUMENTED" },
+    { "id": 4, "finding": "Legacy light-mode component colors", "fix": "Deferred to Phase 15", "status": "DEFERRED" }
+  ],
+
+  "integrity": {
+    "prod_model_sha256": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+    "prod_model_unchanged": true,
+    "conf_threshold": 0.45,
+    "ocr_py_sha256_phase14": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+    "ocr_unchanged": true,
+    "phase13_evidence_exists": true,
+    "phase14_evidence_exists": true
+  },
+
+  "test_results": {
+    "vite_build": "PASS",
+    "backend_syntax_6_files": "PASS",
+    "prod_model_hash": "PASS",
+    "ocr_hash": "PASS",
+    "conf_threshold": "PASS",
+    "phase13_evidence": "PASS",
+    "phase14_evidence": "PASS",
+    "backups_exist": "PASS",
+    "existing_components_untouched": "PASS",
+    "runtime_browser_test": "NOT TESTED (requires browser + all 3 services)"
+  },
+
+  "known_limitations": [
+    "Legacy components (PlateCard, CameraResultsPanel, ResultsPanel, UploadForm) retain hardcoded light-mode colors — deferred to Phase 15",
+    "tokens.js is a documentation reference only, not imported at runtime",
+    "Session history clears on page refresh — persistent storage deferred",
+    "Detection history summary shows first plate only per response",
+    "Google Fonts import requires internet; falls back to system-ui stack"
+  ]
+}

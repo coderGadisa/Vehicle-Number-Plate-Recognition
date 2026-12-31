@@ -51,6 +51,10 @@ export default function CameraPage() {
     setCameraActive(isActive)
     if (!isActive) {
       setLatestResult(null)
+      // Advisory fix 3: reset duplicate-suppression refs so a plate seen before
+      // stopping is not incorrectly suppressed after a fresh camera start.
+      lastSavedPlate.current = null
+      lastSavedAt.current = 0
       if (autoIntervalRef.current) {
         clearInterval(autoIntervalRef.current)
         autoIntervalRef.current = null

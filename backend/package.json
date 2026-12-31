@@ -1,0 +1,20 @@
+{
+  "name": "vnpr-backend",
+  "version": "0.1.0",
+  "description": "Express API gateway for the VNPR system",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.19.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

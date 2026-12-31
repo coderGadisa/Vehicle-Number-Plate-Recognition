@@ -1,0 +1,31 @@
+{
+  "weights": "d:\\OneDrive\\Desktop\\Vehicle-Number-Plate-Recognition\\ai_service\\models\\plate_yolov8n.pt",
+  "source": "d:\\OneDrive\\Desktop\\VNPR-Experiments\\models\\phase12c\\runs\\oid_finetune_v1\\weights\\best.pt",
+  "sha256": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+  "source_sha256_manifest": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+  "promoted_at": "2026-12-27T00:00:00",
+  "promotion_phase": "13",
+  "promotion_note": "phase12c_cpu model (OID+HF fine-tuned, 30 epochs, local CPU). Replaces Phase 6 synthetic-only model. Original Phase 6 model archived at plate_yolov8n_phase6_backup.pt (sha256=703ed12cc468ef9971311670336461bcb77fe30415f158aa96cd92a8e5b41c89).",
+  "conf_threshold": 0.45,
+  "selection_rule": "OID-val-only calibration (Phase 12D Stage 4): max F1@IoU=0.50 multi-mode over conf=[0.25..0.75]",
+  "selection_split": "oid_val",
+  "imgsz": 640,
+  "device": "cpu",
+  "training": {
+    "base_model": "yolov8n.pt",
+    "train_datasets": [
+      "OID_V7_train_907",
+      "HF_keremberke_train_6176"
+    ],
+    "val_dataset": "OID_V7_val_100",
+    "epochs": 30,
+    "device": "cpu",
+    "val_map50": 0.8284
+  },
+  "phase12d_verified_f1": {
+    "oid_test": 0.8018,
+    "kaggle": 0.8140,
+    "hf_test": 0.8730,
+    "oid_val_calibration": 0.8583
+  }
+}

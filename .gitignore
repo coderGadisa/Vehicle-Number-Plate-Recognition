@@ -1,0 +1,47 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+ai_service/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+
+# ── Model weights (large binary files) ──────────────────────────────────────
+ai_service/models/*.pt
+ai_service/models/*.pth
+
+# ── Synthetic dataset (large generated files) ───────────────────────────────
+dataset/raw/
+dataset/labels/
+dataset/splits/
+
+# ── Node ─────────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# ── Runtime uploads ──────────────────────────────────────────────────────────
+backend/uploads/
+
+# ── Environment / secrets ────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+
+# ── Vite build output ────────────────────────────────────────────────────────
+frontend/dist/
+
+# Phase 15 — database
+backend/data/vnpr.db

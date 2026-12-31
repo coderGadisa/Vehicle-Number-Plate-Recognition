@@ -1,4 +1,6 @@
 {
+  "phase": "16.5",
+  "generated_at": "2026-12-29T22:00:00Z",
   "model_sha256": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
   "model_sha256_expected": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
   "model_sha256_match": true,
@@ -8,10 +10,34 @@
   "conf_threshold": 0.45,
   "conf_threshold_match": true,
   "frontend_build": "PASS",
-  "frontend_module_count": "2349",
+  "frontend_build_detail": "2349 modules, 0 errors — post advisory-fixes build",
   "backend_syntax_check": "PASS",
-  "backup_CameraPanel": "EXISTS",
-  "backup_CameraPage": "EXISTS",
-  "backup_count": 2,
-  "overall_verdict": "PASS"
+  "files_modified": [
+    "frontend/src/components/CameraPanel.jsx",
+    "frontend/src/pages/CameraPage.jsx"
+  ],
+  "backups": {
+    "CameraPanel.jsx.pre_165_backup": "EXISTS",
+    "CameraPage.jsx.pre_165_backup": "EXISTS",
+    "CameraPanel.jsx.pre_165adv_backup": "EXISTS",
+    "CameraPage.jsx.pre_165adv_backup": "EXISTS"
+  },
+  "backup_count": 4,
+  "advisory_fixes_applied": [
+    "Advisory 1: overlay canvas zero-dimension guard — requestAnimationFrame defers draw until layout is settled",
+    "Advisory 2: unmount now calls onCameraStateChange(false)",
+    "Advisory 3: lastSavedPlate and lastSavedAt reset to null/0 on camera stop",
+    "Advisory 4: redundant inline captureRef.current assignment removed from startCamera; sync useEffect is sole owner"
+  ],
+  "phase13_evidence_exists": true,
+  "phase14_evidence_exists": true,
+  "phase14_5_evidence_exists": true,
+  "phase15_evidence_exists": true,
+  "phase16_evidence_exists": true,
+  "overall_verdict": "COMPLETE WITH DOCUMENTED LIMITATIONS",
+  "limitations": [
+    "Physical auto-detection test NOT TESTED — requires browser with camera hardware",
+    "Live overlay alignment uses requestAnimationFrame to defer past first layout paint; on very slow devices a single missed frame is possible before steady-state",
+    "DUPLICATE_WINDOW_MS=10000 is a fixed constant — not user-configurable in this phase"
+  ]
 }

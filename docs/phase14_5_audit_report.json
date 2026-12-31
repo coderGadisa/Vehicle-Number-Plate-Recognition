@@ -1,0 +1,271 @@
+{
+  "audit": "Phase 14.5 UI/UX Redesign — Final Audit",
+  "audit_date": "2026-12-29",
+  "mode": "read-only",
+  "total_checks": 74,
+  "pass": 74,
+  "fail": 0,
+  "warning": 0,
+  "overall_verdict": "PASS",
+
+  "checks": {
+
+    "1_pages_and_routes": {
+      "verdict": "PASS",
+      "method": "Read src/App.jsx; inspected Route definitions",
+      "sub_checks": {
+        "index_route_DashboardPage": "PASS",
+        "dashboard_route_DashboardPage": "PASS",
+        "camera_route_CameraPage": "PASS",
+        "upload_route_UploadPage": "PASS",
+        "history_route_HistoryPage": "PASS",
+        "registry_route_RegistryPage": "PASS",
+        "about_route_AboutPage": "PASS",
+        "wildcard_redirect_to_root": "PASS",
+        "AppShell_as_layout_wrapper": "PASS"
+      }
+    },
+
+    "2_responsive_layout_and_mobile_nav": {
+      "verdict": "PASS",
+      "method": "Read Sidebar.jsx and index.css; inspected every responsive mechanism",
+      "sub_checks": {
+        "sidebar_desktop_class_on_aside": "PASS",
+        "sidebar_hamburger_class_on_button": "PASS",
+        "sidebar_overlay_no_inline_display_none": "PASS",
+        "sidebar_mobile_no_inline_display_none": "PASS",
+        "mobileOpen_dom_guard_controls_presence": "PASS",
+        "mobileOpen_state_toggled_by_hamburger": "PASS",
+        "media_query_768px_in_index_css": "PASS",
+        "sidebar_desktop_hidden_in_css": "PASS",
+        "sidebar_hamburger_shown_in_css": "PASS",
+        "no_inline_style_block_in_sidebar": "PASS",
+        "footer_text_bsc_absent": "PASS",
+        "footer_text_phase145_absent": "PASS",
+        "footer_borderTop_div_absent": "PASS",
+        "vnpr_logo_present": "PASS",
+        "plate_recognition_subtitle_present": "PASS",
+        "all_6_nav_items_present": "PASS",
+        "soon_badge_on_registry": "PASS"
+      }
+    },
+
+    "3_ui_components_and_design_system": {
+      "verdict": "PASS",
+      "method": "Read Badge.jsx; listed component files; checked CSS token definitions",
+      "sub_checks": {
+        "Badge_jsx_exists": "PASS",
+        "Button_jsx_exists": "PASS",
+        "Card_jsx_exists": "PASS",
+        "EmptyState_jsx_exists": "PASS",
+        "PageHeader_jsx_exists": "PASS",
+        "Spinner_jsx_exists": "PASS",
+        "StatusDot_jsx_exists": "PASS",
+        "all_14_css_tokens_present": "PASS",
+        "keyframes_spin_in_index_css_only": "PASS",
+        "no_inline_spin_UploadPage": "PASS",
+        "no_inline_spin_CameraPage": "PASS",
+        "Spinner_imported_UploadPage": "PASS",
+        "Spinner_imported_CameraPage": "PASS",
+        "AppShell_passes_aiStatus_via_outlet_context": "PASS",
+        "DashboardPage_uses_useOutletContext_no_duplicate_poll": "PASS"
+      },
+      "badge_colors_match_tokens": {
+        "success_10b981": "PASS",
+        "warning_f59e0b": "PASS",
+        "error_ef4444": "PASS",
+        "info_3b82f6": "PASS",
+        "teal_14b8a6": "PASS",
+        "neutral_94a3b8": "PASS"
+      },
+      "known_limitation": "Legacy components (PlateCard, CameraResultsPanel, ResultsPanel, UploadForm) use hardcoded light-mode colours — deferred to Phase 15"
+    },
+
+    "4_frontend_production_build": {
+      "verdict": "PASS",
+      "method": "Inspected dist/ artefacts from last build (2026-12-29 15:30)",
+      "sub_checks": {
+        "dist_index_html_exists": "PASS",
+        "dist_index_html_has_script_tag": "PASS",
+        "dist_index_html_has_root_div": "PASS",
+        "dist_assets_js_exists": "PASS",
+        "dist_assets_css_exists": "PASS"
+      },
+      "build_stats": {
+        "modules": 2347,
+        "errors": 0,
+        "build_time_s": 9.92,
+        "tool": "Vite 5.4.21",
+        "js_bundle_bytes": 298441,
+        "css_bundle_bytes": 2142
+      }
+    },
+
+    "5_backend_javascript_syntax": {
+      "verdict": "PASS",
+      "method": "node --check on each file; recorded exit codes",
+      "sub_checks": {
+        "app_js": "PASS",
+        "imageRoutes_js": "PASS",
+        "videoRoutes_js": "PASS",
+        "errorHandler_js": "PASS",
+        "upload_js": "PASS",
+        "inferenceClient_js": "PASS"
+      }
+    },
+
+    "6_documentation_files": {
+      "verdict": "PASS",
+      "method": "Checked file existence and byte sizes",
+      "sub_checks": {
+        "phase14_5_ui_redesign_report_md": { "result": "PASS", "bytes": 9314 },
+        "phase14_5_ui_redesign_report_json": { "result": "PASS", "bytes": 4733 },
+        "phase14_5_ui_redesign_review_md": { "result": "PASS", "bytes": 9897 },
+        "phase14_5_ui_redesign_review_json": { "result": "PASS", "bytes": 1038 }
+      }
+    },
+
+    "7_pre_145_backups": {
+      "verdict": "PASS",
+      "method": "Checked existence and byte size of all 8 .pre_145_backup files",
+      "sub_checks": {
+        "App_jsx_pre_145_backup": { "result": "PASS", "bytes": 8587 },
+        "main_jsx_pre_145_backup": { "result": "PASS", "bytes": 229 },
+        "index_css_pre_145_backup": { "result": "PASS", "bytes": 208 },
+        "CameraPanel_jsx_pre_145_backup": { "result": "PASS", "bytes": 9318 },
+        "CameraResultsPanel_jsx_pre_145_backup": { "result": "PASS", "bytes": 8000 },
+        "UploadForm_jsx_pre_145_backup": { "result": "PASS", "bytes": 5170 },
+        "ResultsPanel_jsx_pre_145_backup": { "result": "PASS", "bytes": 2692 },
+        "PlateCard_jsx_pre_145_backup": { "result": "PASS", "bytes": 3403 }
+      }
+    },
+
+    "8_yolo_model_sha256": {
+      "verdict": "PASS",
+      "method": "Get-FileHash SHA256 on plate_yolov8n.pt",
+      "sub_checks": {
+        "production_model_sha256_matches_phase13_promotion": {
+          "result": "PASS",
+          "expected": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+          "actual": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+          "file_bytes": 6491306
+        },
+        "phase6_backup_model_sha256_unchanged": {
+          "result": "PASS",
+          "expected": "703ed12cc468ef9971311670336461bcb77fe30415f158aa96cd92a8e5b41c89"
+        }
+      }
+    },
+
+    "9_ocr_implementation_sha256": {
+      "verdict": "PASS",
+      "method": "Get-FileHash SHA256 on ocr.py; inspected key function presence",
+      "sub_checks": {
+        "ocr_py_sha256_matches_phase14_header_filter": {
+          "result": "PASS",
+          "expected": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+          "actual": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+          "file_bytes": 7710
+        },
+        "HEADER_YFRAC_THRESHOLD_present": "PASS",
+        "_top_edge_yfrac_present": "PASS",
+        "_left_edge_sort_present": "PASS",
+        "pre_14ocr_backup_sha_phase13": {
+          "result": "PASS",
+          "sha": "a0c417f167570bd84c25ddb88309c8530381b96a051180bc0010d4f92872bd9b"
+        },
+        "pre_13_backup_sha_phase7c": {
+          "result": "PASS",
+          "sha": "ebad0adc3350b704958ea5be78dad5d8f093d3b96da9e8bddd19d3e4ea34b766"
+        }
+      }
+    },
+
+    "10_confidence_threshold": {
+      "verdict": "PASS",
+      "method": "Read plate_yolov8n_meta.json; searched MANIFEST_BEST_SHA256 in train_yolo.py",
+      "sub_checks": {
+        "meta_json_conf_threshold_equals_0_45": "PASS",
+        "MANIFEST_BEST_SHA256_matches_production_model": "PASS"
+      }
+    },
+
+    "11_detection_components_unchanged": {
+      "verdict": "PASS",
+      "method": "SHA-256 of each current file vs .pre_145_backup; byte-for-byte comparison",
+      "sub_checks": {
+        "CameraPanel_jsx_unchanged": "PASS",
+        "CameraResultsPanel_jsx_unchanged": "PASS",
+        "UploadForm_jsx_unchanged": "PASS",
+        "ResultsPanel_jsx_unchanged": "PASS",
+        "PlateCard_jsx_unchanged": "PASS"
+      }
+    },
+
+    "12_phase13_phase14_evidence_unchanged": {
+      "verdict": "PASS",
+      "method": "Existence check and SHA-256 where baseline was previously recorded",
+      "sub_checks": {
+        "phase13_ocr_eval_json": {
+          "result": "PASS",
+          "sha_match": "aecfd3b2add497cd1336d6a9c660d8bd5f5593bea7ad98de3151511baa38a06f",
+          "bytes": 129945
+        },
+        "phase13_final_integrity_manifest_json": {
+          "result": "PASS",
+          "sha_match": "ba7d49b245504d022f315cc51bcdf4edfd203ee6645d129e909a9fa378555ad2",
+          "bytes": 2446
+        },
+        "phase13_comprehensive_report_json": {
+          "result": "PASS",
+          "sha": "3184c0d878132db29488db1cd5f0335694cb15e5709c1fb329a620b21b785f5e",
+          "bytes": 8994
+        },
+        "phase14_regression_eval_json": {
+          "result": "PASS",
+          "sha": "36a8cb9169ffcdbebd9d87af2242d240c9d79131aaa0d48763807930abfef60f",
+          "bytes": 87096
+        },
+        "phase14_camera_sim_result_json": {
+          "result": "PASS",
+          "sha": "83634688d775895b6627205c400b14d74d1a815d36ab0c2641b8445c2519cacb",
+          "bytes": 449
+        },
+        "phase14_camera_success_png": {
+          "result": "PASS",
+          "sha_match": "c2adb60a9cd23381e3e74cb134e3c1cd03be346229fad86498f1e447d9536ee8",
+          "bytes": 705541
+        }
+      }
+    }
+  },
+
+  "known_limitations": [
+    {
+      "issue": "Legacy detection components use hardcoded light-mode background colours",
+      "severity": "low",
+      "components": ["PlateCard.jsx", "CameraResultsPanel.jsx", "ResultsPanel.jsx", "UploadForm.jsx"],
+      "deferred_to": "Phase 15"
+    },
+    {
+      "issue": "src/styles/tokens.js is a documentation reference only — not imported at runtime",
+      "severity": "negligible",
+      "deferred_to": "No action required"
+    },
+    {
+      "issue": "Session detection history resets on page refresh",
+      "severity": "by design",
+      "deferred_to": "Phase 15 (database phase)"
+    },
+    {
+      "issue": "detectHistory captures only the first plate per multi-plate response",
+      "severity": "low",
+      "deferred_to": "Phase 15"
+    },
+    {
+      "issue": "Google Fonts import requires internet; fallback to system-ui stack",
+      "severity": "low",
+      "deferred_to": "No action required"
+    }
+  ]
+}

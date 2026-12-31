@@ -1,0 +1,133 @@
+{
+  "phase": "14_ocr_correction",
+  "title": "Vertical Header Filter — OCR Correction",
+  "completed_at": "2026-12-29",
+  "status": "COMPLETE",
+
+  "root_cause": "Phase 13 recognise_crop() concatenates all EasyOCR boxes left-to-right without regard to vertical position. Real Ethiopian plates carry a decorative header band in the top ~25% of the plate. When YOLO's bounding box covers the full plate, EasyOCR detects both the header and the registration as separate boxes. The Phase 13 concat then joins them, producing garbled output.",
+
+  "fix": {
+    "file": "ai_service/services/ocr.py",
+    "backup": "ai_service/services/ocr.py.pre_14ocr_backup",
+    "sha256_before": "a0c417f167570bd84c25ddb88309c8530381b96a051180bc0010d4f92872bd9b",
+    "sha256_after": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+    "constant": "HEADER_YFRAC_THRESHOLD = 0.35",
+    "mechanism": "Filter out EasyOCR boxes whose top edge is in the upper 35% of the preprocessed image before left-to-right concat. Safety fallback restores all boxes if filter removes everything.",
+    "threshold_rationale": {
+      "header_box_yfrac_observed": [0.150, 0.250],
+      "registration_box_yfrac_observed": [0.438, 0.787],
+      "threshold": 0.35,
+      "margin_below_registration": 0.088,
+      "margin_above_header_bottom": 0.100
+    }
+  },
+
+  "before_after": {
+    "input": "Synthetic plate 640x140px with ETHIOPIA header + AA 12345 registration",
+    "before_phase13": {
+      "raw_text": "AA 12345 ElhIuFV",
+      "norm_text": "AA 12345 ELHIUFV",
+      "format_valid": false,
+      "verdict": "FAIL"
+    },
+    "after_phase14": {
+      "raw_text": "AA 12345",
+      "norm_text": "AA 12345",
+      "conf": 0.6437,
+      "format_valid": true,
+      "ocr_ms": 347.5,
+      "n_boxes_total": 2,
+      "verdict": "PASS"
+    }
+  },
+
+  "unit_tests": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0,
+    "scenarios": {
+      "A_single_box": "PASS",
+      "B_header_excluded": "PASS",
+      "B_header_left_variant": "PASS",
+      "C_phase13_split_preserved": "PASS",
+      "C_3box_digit_split": "PASS",
+      "D_empty_result": "PASS",
+      "E_fallback_on_all_filtered": "PASS",
+      "F_malformed_polygon_no_crash": "PASS"
+    }
+  },
+
+  "regression_evaluation": {
+    "dataset": "200 synthetic val crops (Phase 7 / Phase 13 set)",
+    "config": "PRE arm, allowlist=False, greedy decoder",
+    "phase13_reference": {
+      "em_rate": 0.965,
+      "corpus_cer": 0.004375
+    },
+    "phase14_result": {
+      "em_rate": 0.965,
+      "corpus_cer": 0.004375,
+      "regressions": 0,
+      "improvements": 0
+    },
+    "verdict": "PASS",
+    "em_preserved": true,
+    "result_file": "VNPR-Experiments/eval_outputs/phase14/phase14_regression_eval.json"
+  },
+
+  "camera_simulation": {
+    "plate_text": "AA 12345",
+    "result": "PASS",
+    "norm_text": "AA 12345",
+    "conf": 0.6437,
+    "format_valid": true,
+    "n_boxes_total": 2,
+    "ocr_ms": 347.5,
+    "result_file": "VNPR-Experiments/eval_outputs/phase14/phase14_camera_sim_result.json"
+  },
+
+  "integrity": {
+    "production_model_sha256_unchanged": true,
+    "conf_threshold_0_45": true,
+    "phase13_ocr_eval_unmodified": true,
+    "regression_verdict_pass": true,
+    "all_11_checks_pass": true
+  },
+
+  "files_modified": [
+    {
+      "path": "ai_service/services/ocr.py",
+      "backup": "ai_service/services/ocr.py.pre_14ocr_backup",
+      "sha256_before": "a0c417f167570bd84c25ddb88309c8530381b96a051180bc0010d4f92872bd9b",
+      "sha256_after": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7"
+    }
+  ],
+
+  "files_created": [
+    "docs/phase14_ocr_correction_report.md",
+    "docs/phase14_ocr_correction_report.json",
+    "VNPR-Experiments/eval_outputs/phase14/phase14_regression_eval.json",
+    "VNPR-Experiments/eval_outputs/phase14/phase14_camera_sim_result.json",
+    "VNPR-Experiments/scripts/phase14_ocr_unit_tests.py",
+    "VNPR-Experiments/scripts/phase14_regression_eval.py",
+    "VNPR-Experiments/scripts/phase14_camera_sim_test.py"
+  ],
+
+  "files_unchanged": [
+    "ai_service/models/plate_yolov8n.pt",
+    "ai_service/models/plate_yolov8n_meta.json",
+    "ai_service/services/detector.py",
+    "ai_service/train_yolo.py",
+    "ai_service/routers/detect.py",
+    "backend/src/app.js",
+    "frontend/src/App.jsx"
+  ],
+
+  "remaining_limitations": [
+    "Real-world camera OCR confidence will vary with image quality, blur, and angle",
+    "Threshold calibrated on one synthetic diagnostic plate — real plate header proportions may differ",
+    "Bottom-band decorative text (high yfrac) is not filtered by this fix",
+    "Physical camera test with a real Ethiopian plate was not performed in this environment",
+    "7 Phase 13 secondary failures (minor digit spacing) are unchanged"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "phase": 15,
+  "completed_at": "2025-01-01T00:00:00.000Z",
+  "title": "Phase 15 — Complete Application Implementation",
+  "project": "Vehicle Number Plate Recognition System",
+  "objectives": [
+    "Add persistent SQLite database via better-sqlite3",
+    "Implement Express backend routes for detection history and vehicle registry",
+    "Harden backend security (Helmet, rate limiting, input validation, error isolation)",
+    "Rewrite DashboardPage and HistoryPage to use database API",
+    "Implement full RegistryPage replacing Coming Soon placeholder",
+    "Migrate PlateCard, ResultsPanel, CameraResultsPanel, UploadForm to CSS variables",
+    "Create 24-case Node.js backend integration test suite",
+    "Produce integrity documentation and manifest",
+    "Preserve all Phase 13, Phase 14, and Phase 14.5 artifacts"
+  ],
+  "architecture": {
+    "frontend": "React 18 / Vite 5 on port 5173",
+    "backend": "Node.js / Express 4 on port 3001",
+    "ai_service": "FastAPI (Python) on port 8000 — FROZEN",
+    "database": "SQLite (better-sqlite3), WAL mode, backend/data/vnpr.db",
+    "security": ["Helmet security headers", "CORS allowlist", "express-rate-limit (60 req/min on /api/detect)", "1 MB request body limit", "Input validation on all write endpoints"]
+  },
+  "files_created": [
+    { "path": "backend/src/database/db.js", "description": "SQLite singleton — opens/creates vnpr.db, creates tables, exports db instance" },
+    { "path": "backend/src/services/detectionStore.js", "description": "Saves inference results to detections table; swallows errors to never crash detection" },
+    { "path": "backend/src/routes/detectionRoutes.js", "description": "Full CRUD + stats + bulk-clear routes for detection history" },
+    { "path": "backend/src/routes/vehicleRoutes.js", "description": "Full CRUD + plate-lookup routes for vehicle registry" },
+    { "path": "backend/data/.gitkeep", "description": "Tracks the data/ directory in git without committing the database file" },
+    { "path": "frontend/src/services/detectionApi.js", "description": "Axios wrapper for all detection endpoints" },
+    { "path": "frontend/src/services/vehicleApi.js", "description": "Axios wrapper for all vehicle endpoints" },
+    { "path": "tests/backend/test_routes.js", "description": "24-case Node.js integration test suite (no test framework required)" },
+    { "path": "docs/phase15_comprehensive_report.md", "description": "Phase 15 comprehensive report (Markdown)" },
+    { "path": "docs/phase15_comprehensive_report.json", "description": "Phase 15 comprehensive report (JSON mirror)" },
+    { "path": "docs/phase15_integrity_manifest.json", "description": "Phase 15 integrity and verification manifest" },
+    { "path": "frontend/eslint.config.js", "description": "ESLint 9 flat config required for npm run lint (was missing from project)" }
+  ],
+  "files_modified": [
+    { "path": "backend/src/app.js", "change": "Added Helmet, rate limiter, detectionRoutes, vehicleRoutes; updated CORS origins; set 1 MB body limit" },
+    { "path": "backend/src/routes/imageRoutes.js", "change": "Added saveDetection(result, 'upload') call after inference" },
+    { "path": "backend/src/routes/videoRoutes.js", "change": "Added saveDetection(result, 'camera') call after inference" },
+    { "path": "backend/.env", "change": "Added DB_PATH, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX" },
+    { "path": ".gitignore", "change": "Added backend/data/vnpr.db" },
+    { "path": "frontend/src/index.css", "change": "Added --color-surface-hover, --color-input-bg, --color-input-border CSS variables" },
+    { "path": "frontend/src/pages/DashboardPage.jsx", "change": "Rewritten to fetch stats from API; removed useDetectionHistory" },
+    { "path": "frontend/src/pages/HistoryPage.jsx", "change": "Rewritten with DB-backed pagination, search, filter, sort, and delete" },
+    { "path": "frontend/src/pages/RegistryPage.jsx", "change": "Fully implemented from Coming Soon placeholder" },
+    { "path": "frontend/src/components/PlateCard.jsx", "change": "Migrated all hardcoded hex colors to CSS variables" },
+    { "path": "frontend/src/components/ResultsPanel.jsx", "change": "Migrated all hardcoded hex colors to CSS variables" },
+    { "path": "frontend/src/components/CameraResultsPanel.jsx", "change": "Migrated all hardcoded hex colors to CSS variables" },
+    { "path": "frontend/src/components/UploadForm.jsx", "change": "Migrated all hardcoded hex colors to CSS variables" }
+  ],
+  "new_endpoints": [
+    { "method": "POST", "path": "/api/detections", "description": "Create detection record. Validates source ('upload'|'camera') and status." },
+    { "method": "GET", "path": "/api/detections/stats/summary", "description": "Returns total, recognized, unrecognized, success_rate, today_count." },
+    { "method": "GET", "path": "/api/detections", "description": "Paginated list with search, status, source, sort query params." },
+    { "method": "GET", "path": "/api/detections/:id", "description": "Single detection record by id." },
+    { "method": "DELETE", "path": "/api/detections/:id", "description": "Delete single detection record." },
+    { "method": "DELETE", "path": "/api/detections", "description": "Bulk clear all records. Requires ?confirm=true." },
+    { "method": "POST", "path": "/api/vehicles", "description": "Create vehicle record. Validates Ethiopian plate format AA 00000." },
+    { "method": "GET", "path": "/api/vehicles/plate/:plate_number", "description": "Lookup vehicle by exact plate number." },
+    { "method": "GET", "path": "/api/vehicles", "description": "Paginated vehicle list with search." },
+    { "method": "GET", "path": "/api/vehicles/:id", "description": "Single vehicle record by id." },
+    { "method": "PUT", "path": "/api/vehicles/:id", "description": "Update vehicle. plate_number is not updatable." },
+    { "method": "DELETE", "path": "/api/vehicles/:id", "description": "Delete vehicle. Requires body { confirm: true }." }
+  ],
+  "schema": {
+    "detections": "CREATE TABLE IF NOT EXISTS detections (\n  id           INTEGER PRIMARY KEY AUTOINCREMENT,\n  source       TEXT    NOT NULL CHECK(source IN ('upload', 'camera')),\n  plate_text   TEXT,\n  det_conf     REAL,\n  ocr_conf     REAL,\n  status       TEXT    NOT NULL,\n  format_valid INTEGER NOT NULL DEFAULT 0,\n  total_ms     REAL,\n  detect_ms    REAL,\n  prep_ms      REAL,\n  ocr_ms       REAL,\n  raw_response TEXT,\n  created_at   TEXT    NOT NULL DEFAULT (datetime('now'))\n);",
+    "vehicles": "CREATE TABLE IF NOT EXISTS vehicles (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  plate_number  TEXT    NOT NULL UNIQUE,\n  owner_name    TEXT    NOT NULL,\n  vehicle_type  TEXT    NOT NULL DEFAULT 'Car',\n  color         TEXT,\n  notes         TEXT,\n  created_at    TEXT    NOT NULL DEFAULT (datetime('now')),\n  updated_at    TEXT    NOT NULL DEFAULT (datetime('now'))\n);"
+  },
+  "security_measures": [
+    "Helmet middleware adds HTTP security headers (X-Content-Type-Options, X-Frame-Options, etc.)",
+    "CORS allowlist: http://localhost:5173, http://localhost:3000, http://localhost:4173",
+    "express-rate-limit: 60 requests per minute per IP on /api/detect endpoints",
+    "Request body limit: 1 MB (express.json({ limit: '1mb' }))",
+    "Input validation: source enum check on detections, plate regex on vehicles, owner_name required",
+    "Duplicate plate: 409 DUPLICATE_PLATE (not 500) on SQLITE_CONSTRAINT",
+    "DB error isolation: detectionStore.js swallows all errors — inference endpoints never crash on DB failure",
+    "No internal stack traces or file paths in error responses"
+  ],
+  "constraints": [
+    "AI service (ai_service/) is completely frozen — no changes made",
+    "Phase 13, 14, 14.5 artifacts preserved; no historical docs modified",
+    "DetectionHistoryContext retained for camera and upload page session state",
+    "No image persistence — uploaded images are processed in memory only",
+    "No authentication or authorization implemented",
+    "SQLite suitable for single-node deployment; not for high-concurrency production"
+  ],
+  "test_results": {
+    "backend_integration": {
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "result": "24/24 PASS",
+      "run_command": "node tests/backend/test_routes.js"
+    },
+    "frontend_build": {
+      "result": "0 errors (2349 modules transformed)",
+      "run_command": "cd frontend && npm run build"
+    },
+    "frontend_lint": {
+      "result": "0 errors, 2 pre-existing warnings in DetectionHistoryContext.jsx",
+      "run_command": "cd frontend && npm run lint"
+    }
+  },
+  "model_integrity": {
+    "model_file": "ai_service/models/plate_yolov8n.pt",
+    "sha256_expected": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+    "sha256_actual": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+    "match": true,
+    "conf_threshold": 0.45,
+    "ocr_file": "ai_service/services/ocr.py",
+    "ocr_sha256_expected": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+    "ocr_sha256_actual": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+    "ocr_match": true
+  },
+  "prior_phases_preserved": true,
+  "phase15_complete": true
+}

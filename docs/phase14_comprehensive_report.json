@@ -1,0 +1,152 @@
+{
+  "phase": "14",
+  "title": "Live Camera Preview and Capture",
+  "project": "Design and Implementation of a Vehicle Number Plate Detection and Recognition System for Intelligent Transportation",
+  "completed_at": "2026-12-29",
+  "status": "COMPLETE",
+  "files_created": [
+    "frontend/src/components/CameraPanel.jsx",
+    "frontend/src/components/CameraResultsPanel.jsx",
+    "docs/phase14_comprehensive_report.md",
+    "docs/phase14_comprehensive_report.json"
+  ],
+  "files_modified": [
+    {
+      "path": "frontend/src/App.jsx",
+      "backup": "frontend/src/App.jsx.pre_14_backup",
+      "backup_sha256": "d6d629273ed4c210d8b1abdcb9cee8697781447ddca20c7a6b406c48f7d9a8c7",
+      "change": "Added tab switcher (Upload / Live Camera); integrated CameraPanel + CameraResultsPanel; upload tab unchanged"
+    },
+    {
+      "path": "frontend/src/services/api.js",
+      "backup": "frontend/src/services/api.js.pre_14_backup",
+      "backup_sha256": "ab82416ebe2460601af3750c25333121f60d6c474ce97b477b8648b5d7c4d420",
+      "change": "Added detectFrame(blob) export; detectImage unchanged"
+    },
+    {
+      "path": "frontend/src/components/VideoPlayer.jsx",
+      "backup": "frontend/src/components/VideoPlayer.jsx.pre_14_backup",
+      "backup_sha256": "a1e480fd33569468b75a8ce2155db813893a2fe78ece75325015227453fc0c81",
+      "change": "Replaced Phase 9 stub with re-export of CameraPanel"
+    },
+    {
+      "path": "backend/src/routes/videoRoutes.js",
+      "backup": "backend/src/routes/videoRoutes.js.pre_14_backup",
+      "backup_sha256": "31ee3b495d186754c8a7204c35b0f4ac52c370bd1add6ff335ff7c71fdd2f232",
+      "change": "Implemented POST /api/detect/frame (was 501 stub)"
+    },
+    {
+      "path": "backend/src/app.js",
+      "backup": "backend/src/app.js.pre_14_backup",
+      "backup_sha256": "13fd34de5f7b757611e93591d4c25ba44f922e935c00ed0f2a2779d40fe4aa2a",
+      "change": "Mounted videoRoutes under /api/detect; updated header comment"
+    }
+  ],
+  "files_unchanged": [
+    "ai_service/services/ocr.py",
+    "ai_service/services/detector.py",
+    "ai_service/models/plate_yolov8n.pt",
+    "ai_service/models/plate_yolov8n_meta.json",
+    "ai_service/main.py",
+    "ai_service/routers/detect.py",
+    "ai_service/routers/health.py",
+    "ai_service/train_yolo.py",
+    "frontend/src/components/UploadForm.jsx",
+    "frontend/src/components/ResultsPanel.jsx",
+    "frontend/src/components/PlateCard.jsx",
+    "backend/src/routes/imageRoutes.js",
+    "backend/src/services/inferenceClient.js",
+    "backend/src/middleware/upload.js",
+    "backend/src/middleware/errorHandler.js"
+  ],
+  "new_api_endpoint": {
+    "path": "/api/detect/frame",
+    "method": "POST",
+    "field": "frame",
+    "format": "JPEG",
+    "max_bytes": 5242880,
+    "response": "Same JSON envelope as /api/detect/image (FastAPI passthrough)",
+    "error_codes": [
+      "FRAME_TOO_LARGE",
+      "UNSUPPORTED_FORMAT",
+      "INVALID_FRAME",
+      "AI_SERVICE_UNAVAILABLE",
+      "PROCESSING_TIMEOUT"
+    ]
+  },
+  "model_integrity": {
+    "plate_yolov8n_pt_sha256": "26e2839b6b6365c93bc42456c09066c2670c82925af9a140cbb66acc40ee1924",
+    "plate_yolov8n_phase6_backup_sha256": "703ed12cc468ef9971311670336461bcb77fe30415f158aa96cd92a8e5b41c89",
+    "conf_threshold": 0.45,
+    "ocr_py_sha256": "7e0377b16cae68d2136ae2a1f2ce71be77bdcab46d8e641bc39a0a8ef64e40c7",
+    "ocr_py_note": "Phase 14 OCR correction (header filter). Phase 13 sha backed up at ocr.py.pre_14ocr_backup.",
+    "all_model_weights_unchanged": true
+  },
+  "test_results": {
+    "backend_syntax_all_6_files": "PASS",
+    "frontend_vite_build_96_modules": "PASS",
+    "production_model_sha256_unchanged": "PASS",
+    "phase6_backup_sha256_unchanged": "PASS",
+    "conf_threshold_0_45": "PASS",
+    "ocr_py_sha256_unchanged": "PASS",
+    "phase13_reports_unmodified": "PASS",
+    "camera_permission_denied_handled": "PASS (code review)",
+    "camera_unavailable_handled": "PASS (code review)",
+    "camera_disconnected_handled": "PASS (track ended event, code review)",
+    "duplicate_stream_prevention": "PASS (state guard, code review)",
+    "single_flight_inference_guard": "PASS (camLoading guard, code review)",
+    "frame_object_url_memory_management": "PASS (revokeObjectURL, code review)",
+    "existing_image_upload_regression": "PASS (unchanged routes, build)",
+    "existing_health_endpoint_regression": "PASS (unchanged, code review)",
+    "physical_camera_test": "PASS — completed 2026-12-29 (see physical_camera_verification)",
+    "end_to_end_live_inference": "PASS — completed 2026-12-29 (see physical_camera_verification)"
+  },
+  "physical_camera_verification": {
+    "status": "PASS",
+    "date": "2026-12-29",
+    "screenshot": "docs/phase14_camera_success.png",
+    "screenshot_sha256": "c2adb60a9cd23381e3e74cb134e3c1cd03be346229fad86498f1e447d9536ee8",
+    "screenshot_size_bytes": 705541,
+    "screenshot_dimensions": "1021x696",
+    "plate_text_reference": "AA 12345",
+    "plate_text_recognized": "AA 12345",
+    "recognition_correct": true,
+    "det_conf": 0.799,
+    "ocr_conf": 0.979,
+    "detect_time_ms": 66.6,
+    "total_time_ms": 254.6,
+    "format_valid": true,
+    "status_badge": "Recognized",
+    "camera_permission": "PASS",
+    "live_preview": "PASS",
+    "frame_capture": "PASS",
+    "yolo_detection": "PASS",
+    "bounding_box_overlay": "PASS",
+    "ocr_header_filter_active": true,
+    "ocr_result": "PASS",
+    "format_validation": "PASS",
+    "scope_note": "One physical plate, one camera, one indoor lighting condition. Does not constitute multi-condition evaluation."
+  },
+  "ocr_correction_phase14": {
+    "applied": true,
+    "header_yfrac_threshold": 0.35,
+    "phase13_em_preserved": 0.965,
+    "regression_count": 0,
+    "report": "docs/phase14_ocr_correction_report.md"
+  },
+  "known_limitations": [
+    "Single capture per click — continuous streaming not implemented (per requirements)",
+    "CPU inference latency 254-500ms — by design (no GPU)",
+    "HTTPS required for getUserMedia in production (localhost satisfies this in dev)",
+    "Physical camera test covers one plate, one camera, one lighting condition only",
+    "OCR header filter threshold calibrated on one diagnostic measurement",
+    "CCPD evaluation still blocked — pre-existing, unrelated to Phase 14"
+  ],
+  "run_commands": {
+    "fastapi": "cd ai_service && .venv\\Scripts\\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000",
+    "express": "cd backend && node src/app.js",
+    "frontend_dev": "cd frontend && npm run dev",
+    "frontend_build": "cd frontend && npm run build",
+    "open_browser": "http://localhost:5173"
+  }
+}

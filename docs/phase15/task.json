@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phase15-vnpr-complete",
+  "task_description": "Phase 15 complete VNPR application implementation: SQLite database with better-sqlite3, detection persistence, vehicle registry, DB-backed history/dashboard, frontend API services, page rewrites, CSS-var migration for legacy components, backend security (helmet, rate-limit), and full documentation.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

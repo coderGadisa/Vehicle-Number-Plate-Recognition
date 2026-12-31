@@ -1,0 +1,39 @@
+# AI service dependencies
+# Install inside ai_service/.venv only — does not touch the global Python environment.
+# See Phase 2 dependency report for full rationale on versions and install order.
+#
+# Install command (run from project root):
+#   ai_service\.venv\Scripts\pip install -r ai_service\requirements.txt
+#
+# IMPORTANT — install order matters for torch/torchvision/easyocr resolution:
+#   torch and torchvision must be present before easyocr is resolved,
+#   otherwise pip may pull incompatible transitive versions.
+
+# Deep-learning runtime (CPU build — no CUDA required)
+torch==2.16.0
+torchvision==0.29.2
+
+# Detection model — official headless variant (no opencv-python GUI dependency)
+# See: https://docs.ultralytics.com/quickstart (headless server install)
+ultralytics-opencv-headless==8.4.255
+
+# Image processing — headless only (no GUI/display dependency)
+# Do NOT add opencv-python alongside this; both packages write to the cv2
+# namespace and coexisting in one environment causes a silent conflict.
+opencv-python-headless==5.1.0.95
+
+# OCR engine
+easyocr==1.7.2
+
+# Image rendering (used in Phase 3 dataset generation)
+Pillow==13.0.0
+
+# Numerical arrays (shared by all ML libraries above)
+numpy==2.5.5
+
+# Web framework and server
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+
+# File upload parsing for FastAPI endpoints
+python-multipart==0.0.37

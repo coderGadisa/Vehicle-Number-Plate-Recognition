@@ -56,13 +56,14 @@ export default function CameraPanel({ onCapture, disabled, captureRef, latestRes
     if (onCameraStateChange) onCameraStateChange(false)
   }, [captureRef, onCameraStateChange])
 
-  // Release on unmount
+  // Release on unmount — Advisory fix 2: also notify parent state change
   useEffect(() => () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(t => t.stop())
     }
     if (captureRef) captureRef.current = null
-  }, [captureRef])
+    if (onCameraStateChange) onCameraStateChange(false)
+  }, [captureRef, onCameraStateChange])
 
   // ── Start camera ─────────────────────────────────────────────────────────
   const startCamera = useCallback(async () => {
@@ -130,9 +131,10 @@ export default function CameraPanel({ onCapture, disabled, captureRef, latestRes
     })
 
     setCamState(STATE.ACTIVE)
-    if (captureRef) captureRef.current = captureFrame
+    // Advisory fix 4: captureRef is managed exclusively by the sync useEffect below.
+    // The inline assignment here is removed to avoid stale-closure confusion.
     if (onCameraStateChange) onCameraStateChange(true)
-  }, [camState, captureRef, onCameraStateChange]) // captureFrame added after definition below
+  }, [camState, captureRef, onCameraStateChange])
 
   // ── Capture frame ─────────────────────────────────────────────────────────
   const captureFrame = useCallback(() => {
@@ -170,36 +172,49 @@ export default function CameraPanel({ onCapture, disabled, captureRef, latestRes
     }
   }, [captureFrame, camState, captureRef])
 
-  // ── Live overlay drawing ──────────────────────────────────────────────────
+  // ── Live overlay drawing — Advisory fix 1: guard against zero layout dimensions ──
   useEffect(() => {
     const video = videoRef.current
     const canvas = liveCanvasRef.current
     if (!video || !canvas) return
-    canvas.width = video.clientWidth
-    canvas.height = video.clientHeight
-    const ctx = canvas.getContext('2d')
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
     const plate = latestResult?.plates?.[0]
-    if (!plate?.box_norm) return
-    const [cx, cy, bw, bh] = plate.box_norm
-    const x0 = (cx - bw / 2) * canvas.width
-    const y0 = (cy - bh / 2) * canvas.height
-    const pw = bw * canvas.width
-    const ph = bh * canvas.height
-    ctx.lineWidth = 4
-    ctx.strokeStyle = '#000'
-    ctx.strokeRect(x0 - 1, y0 - 1, pw + 2, ph + 2)
-    ctx.lineWidth = 3
-    ctx.strokeStyle = plate.status === 'recognized' ? '#10b981' : '#f59e0b'
-    ctx.strokeRect(x0, y0, pw, ph)
-    const label = plate.text || plate.status || ''
-    ctx.font = `bold ${Math.max(12, Math.round(canvas.width / 40))}px monospace`
-    const textWidth = ctx.measureText(label).width
-    const labelH = Math.max(18, Math.round(canvas.width / 25))
-    ctx.fillStyle = plate.status === 'recognized' ? '#10b981' : '#f59e0b'
-    ctx.fillRect(x0, y0 - labelH - 2, textWidth + 10, labelH + 2)
-    ctx.fillStyle = '#fff'
-    ctx.fillText(label, x0 + 5, y0 - 5)
+
+    const doDraw = () => {
+      const w = video.clientWidth
+      const h = video.clientHeight
+      // Guard: skip draw if the video element has not yet been laid out
+      if (!w || !h) return
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d')
+      ctx.clearRect(0, 0, w, h)
+      if (!plate?.box_norm) return
+      const [cx, cy, bw, bh] = plate.box_norm
+      const x0 = (cx - bw / 2) * w
+      const y0 = (cy - bh / 2) * h
+      const pw = bw * w
+      const ph = bh * h
+      ctx.lineWidth = 4
+      ctx.strokeStyle = '#000'
+      ctx.strokeRect(x0 - 1, y0 - 1, pw + 2, ph + 2)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = plate.status === 'recognized' ? '#10b981' : '#f59e0b'
+      ctx.strokeRect(x0, y0, pw, ph)
+      const label = plate.text || plate.status || ''
+      ctx.font = `bold ${Math.max(12, Math.round(w / 40))}px monospace`
+      const textWidth = ctx.measureText(label).width
+      const labelH = Math.max(18, Math.round(w / 25))
+      ctx.fillStyle = plate.status === 'recognized' ? '#10b981' : '#f59e0b'
+      ctx.fillRect(x0, y0 - labelH - 2, textWidth + 10, labelH + 2)
+      ctx.fillStyle = '#fff'
+      ctx.fillText(label, x0 + 5, y0 - 5)
+    }
+
+    // Defer one animation frame so clientWidth/clientHeight are settled after
+    // any pending layout paint (handles the first-detection zero-dimension case).
+    const raf = requestAnimationFrame(doDraw)
+    return () => cancelAnimationFrame(raf)
   }, [latestResult])
 
   // ── Styles ────────────────────────────────────────────────────────────────
